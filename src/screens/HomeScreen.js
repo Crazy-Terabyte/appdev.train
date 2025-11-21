@@ -7,10 +7,19 @@ import VibeGrid from '../components/VibeGrid';
 const HomeScreen = ({ navigation }) => {
   const [searchText, setSearchText] = useState('');
 
+  const vibes = [
+    'Sunset', 'Cafe', 'Party', 'Night Life', 'Photos', 'Nature', 
+    'Live Music', 'Quiet Study', 'Foodie', 'Date Night'
+  ];
+
   const handleVibeSelect = (vibeTitle) => {
-    // CRITICAL FIX: This now points to 'Loading', matching your new file.
     navigation.navigate('Loading', { vibe: vibeTitle });
   };
+
+  // Filter vibes based on search
+  const filteredVibes = vibes.filter(vibe =>
+    vibe.toLowerCase().includes(searchText.toLowerCase())
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -24,7 +33,7 @@ const HomeScreen = ({ navigation }) => {
 
         {/* Search Bar */}
         <View style={styles.searchContainer}>
-          <Search size={20} color="#9CA3AF" style={styles.searchIcon} />
+          <Search size={20} color="#6366F1" style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search for a vibe..."
@@ -34,9 +43,30 @@ const HomeScreen = ({ navigation }) => {
           />
         </View>
 
-        {/* Grid Component */}
+        {/* Search Results or Grid */}
         <ScrollView showsVerticalScrollIndicator={false}>
-          <VibeGrid onSelectVibe={handleVibeSelect} />
+          {searchText.length > 0 ? (
+            // Search results view
+            <View style={styles.searchResults}>
+              {filteredVibes.length > 0 ? (
+                filteredVibes.map((vibe) => (
+                  <View key={vibe} style={styles.searchResultItem}>
+                    <TouchableOpacity
+                      onPress={() => handleVibeSelect(vibe)}
+                      style={styles.resultButton}
+                    >
+                      <Text style={styles.resultText}>{vibe}</Text>
+                    </TouchableOpacity>
+                  </View>
+                ))
+              ) : (
+                <Text style={styles.noResultsText}>No vibes found</Text>
+              )}
+            </View>
+          ) : (
+            // Grid view
+            <VibeGrid onSelectVibe={handleVibeSelect} />
+          )}
         </ScrollView>
 
       </View>
@@ -44,10 +74,12 @@ const HomeScreen = ({ navigation }) => {
   );
 };
 
+import { TouchableOpacity } from 'react-native';
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#F3E8FF',
   },
   contentContainer: {
     flex: 1,
@@ -71,6 +103,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 32,
+    borderWidth: 1.5,
+    borderColor: '#E5E7EB',
   },
   searchIcon: {
     marginRight: 12,
@@ -79,6 +113,30 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     color: '#111827',
+  },
+  searchResults: {
+    gap: 12,
+    paddingBottom: 40,
+  },
+  searchResultItem: {
+    marginBottom: 8,
+  },
+  resultButton: {
+    backgroundColor: '#6366F1',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 12,
+  },
+  resultText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  noResultsText: {
+    fontSize: 16,
+    color: '#9CA3AF',
+    textAlign: 'center',
+    marginTop: 20,
   },
 });
 

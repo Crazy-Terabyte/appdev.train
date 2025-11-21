@@ -34,7 +34,7 @@ const iconMap = {
 const VibeGrid = ({ onSelectVibe }) => {
   const renderIcon = (iconName) => {
     const IconComponent = iconMap[iconName];
-    return <IconComponent size={28} color="white" />;
+    return <IconComponent size={28} color="white" strokeWidth={2} />;
   };
 
   return (
